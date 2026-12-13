@@ -1,0 +1,21 @@
+[Container]
+
+Image=lscr.io/linuxserver/prowlarr:latest
+ContainerName=prowlarr
+Network=media.network
+Environment=PUID=1000
+Environment=PGID=1000
+Environment=TZ=America/New_York
+
+Volume=/media/configs/prowlarr:/config
+
+PublishPort=9696:9696
+
+# https://docs.podman.io/en/latest/markdown/podman-auto-update.1.html
+AutoUpdate=registry
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=default.target

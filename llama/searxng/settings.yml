@@ -1,0 +1,54 @@
+use_default_settings: true
+
+server:
+  secret_key: "ultrasecretkey"  # Overwritten by ${SEARXNG_SECRET} from llama/.env
+
+search:
+  formats:
+    - html
+    - json
+  safe_search: 0
+  limiter: false
+
+engines:
+  # Local Kiwix offline Wikipedia (instant, zero CAPTCHAs/rate-limits)
+  - name: kiwix wikipedia
+    engine: xpath
+    shortcut: kw
+    categories: [general]
+    enable_http: true
+    search_url: http://host.containers.internal:8085/search?pattern={query}&pageLength=8
+    results_xpath: //div[@class="results"]/ul/li
+    url_xpath: ./a/@href
+    title_xpath: ./a
+    content_xpath: ./cite
+    timeout: 5.0
+    weight: 1.2
+    disabled: false
+
+  # Enable reliable, CAPTCHA-free web/news engines
+  - name: bing
+    disabled: false
+    weight: 1.5
+  - name: bing news
+    disabled: false
+  - name: duckduckgo news
+    disabled: false
+  - name: wikipedia
+    disabled: true
+
+  # Disable engines currently blocked by CAPTCHA / 429 rate-limits
+  - name: duckduckgo
+    disabled: true
+  - name: brave
+    disabled: true
+  - name: brave.news
+    disabled: true
+  - name: startpage
+    disabled: true
+  - name: startpage news
+    disabled: true
+  - name: google
+    disabled: true
+  - name: google news
+    disabled: true

@@ -1,0 +1,26 @@
+[Unit]
+Description=Pi-hole DNS Sinkhole
+After=network-online.target
+Wants=network-online.target
+
+[Container]
+Image=docker.io/pihole/pihole:latest
+ContainerName=pihole
+
+# https://docs.podman.io/en/latest/markdown/podman-auto-update.1.html
+AutoUpdate=registry
+
+PublishPort=100.67.35.41:53:53/tcp
+PublishPort=100.67.35.41:53:53/udp
+PublishPort=8098:80/tcp
+PublishPort=9443:443/tcp
+
+EnvironmentFile=%h/docker-projects/pihole/.env
+Environment=TZ=America/New_York
+
+# Use %h to map to the user's home directory in rootless systemd
+Volume=/media/configs/pihole/etc:/etc/pihole:U
+Volume=/media/configs/pihole/dnsmasq:/etc/dnsmasq.d:U
+
+[Install]
+WantedBy=default.target

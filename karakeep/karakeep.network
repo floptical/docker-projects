@@ -1,0 +1,5 @@
+[Network]
+NetworkName=karakeep
+Subnet=10.90.0.0/24
+Gateway=10.90.0.1
+DNS=1.1.1.1

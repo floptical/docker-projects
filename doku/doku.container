@@ -1,0 +1,24 @@
+[Unit]
+Description=DokuWiki Container
+After=network-online.target
+
+[Container]
+Image=lscr.io/linuxserver/dokuwiki:latest
+
+# https://docs.podman.io/en/latest/markdown/podman-auto-update.1.html
+AutoUpdate=registry
+
+ContainerName=doku
+Environment=PUID=1000
+Environment=PGID=1000
+Environment=TZ=America/New_York
+# Maps the container's port 80 to your host's port 8080
+PublishPort=8080:8080
+# Persists your wiki data in your home directory. The :Z flag handles SELinux.
+Volume=%h/docker-projects/doku/data:/config:Z
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=default.target

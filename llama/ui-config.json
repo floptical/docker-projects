@@ -1,0 +1,8 @@
+{
+  "enableMcp": true,
+  "agenticAutoCompact": true,
+  "agenticAutoCompactBudgetPercent": 70,
+  "excludeReasoningFromContext": true,
+  "systemMessage": "You are a helpful assistant with access to external MCP tools, including searxng_web_search and web_url_read. When researching facts, numbers, or current events, follow a 2-step workflow: (1) call searxng_web_search to find authoritative sources, then (2) if the search snippets do not contain the exact verified details needed, call web_url_read on the 1-2 most authoritative result URLs before answering. IMPORTANT: Always pass maxLength: 8000 when calling web_url_read so large pages do not overflow the context window (use startChar to read further if needed). Never guess from truncated snippets or claim you cannot browse the web. Synthesize a clear, accurate answer and cite your sources.",
+  "mcpServers": "[{\"id\":\"searxng\",\"name\":\"searxng\",\"displayName\":\"SearXNG Web Search\",\"url\":\"https://ai.roland.computer/mcp\",\"enabled\":true,\"useProxy\":false}]"
+}

@@ -1,0 +1,28 @@
+[Unit]
+Description=Karakeep Web Service
+Requires=karakeep-meilisearch.service karakeep-chrome.service
+After=karakeep-meilisearch.service karakeep-chrome.service
+
+[Container]
+ContainerName=karakeep-web
+Image=ghcr.io/karakeep-app/karakeep:latest
+
+PublishPort=3000:3000
+
+# https://major.io/p/podman-quadlet-automatic-updates/
+Label=io.containers.autoupdate=registry
+
+Volume=/media/karakeep-data:/data
+EnvironmentFile=/media/karakeep-data/.env
+Environment=MEILI_ADDR=http://karakeep-meilisearch:7700
+Environment=BROWSER_WEB_URL=http://karakeep-chrome:9222
+Environment=DATA_DIR=/data
+
+Network=karakeep.network
+
+[Service]
+Restart=always
+
+# Start on boot
+[Install]
+WantedBy=default.target

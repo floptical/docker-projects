@@ -1,0 +1,25 @@
+[Unit]
+After=network-online.target
+
+[Container]
+Image=lscr.io/linuxserver/mariadb:11.4.5
+ContainerName=mariadb-booklore
+Network=booklore.network
+
+# https://docs.podman.io/en/latest/markdown/podman-auto-update.1.html
+AutoUpdate=registry
+
+EnvironmentFile=/home/floptical/docker-projects/booklore/.env
+
+# Absolute paths are required in Quadlets. %h resolves to your home directory.
+Volume=/media/configs/booklore/mariadb:/config:Z
+HealthCmd=mariadb-admin ping -h localhost
+HealthInterval=5s
+HealthRetries=10
+HealthTimeout=5s
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,36 @@
+[Unit]
+Description=Grafana Dashboards
+Requires=prometheus.service
+After=prometheus.service network-online.target
+
+[Container]
+ContainerName=grafana
+HostName=grafana
+Image=docker.io/grafana/grafana:latest
+AutoUpdate=registry
+
+Network=monitoring.network
+PublishPort=3001:3000
+
+Volume=grafana_data:/var/lib/grafana
+Volume=%h/docker-projects/grafana-prometheus/datasources.yml:/etc/grafana/provisioning/datasources/datasources.yml:ro,Z
+Volume=%h/docker-projects/grafana-prometheus/dashboards.yml:/etc/grafana/provisioning/dashboards/dashboards.yml:ro,Z
+Volume=%h/docker-projects/grafana-prometheus/local-network-metrics.json:/etc/grafana/dashboards/local-network-metrics.json:ro,Z
+Volume=%h/docker-projects/grafana-prometheus/gemini-improved-local-network-metrics.json:/etc/grafana/dashboards/gemini-improved-local-network-metrics.json:ro,Z
+
+
+Environment=GF_FEATURE_TOGGLES_ENABLE=publicDashboards
+Environment=GF_AUTH_DISABLE_LOGIN_FORM=false
+Environment=GF_VIEWER_CAN_EDIT=false
+Environment=GF_USERS_ALLOW_SIGN_UP=false
+Environment=GF_SECURITY_HIDE_VERSION=true
+Environment=GF_SECURITY_ALLOW_EMBEDDING=true
+
+LogDriver=k8s-file
+PodmanArgs=--log-opt=max-size=10mb
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,15 @@
+[Unit]
+Description=Mosquitto MQTT Broker
+After=network-online.target
+
+[Container]
+Image=docker.io/library/eclipse-mosquitto:latest
+ContainerName=mosquitto
+PublishPort=1883:1883
+PublishPort=9001:9001
+Volume=/media/configs/mosquitto/config:/mosquitto/config:Z
+Volume=/media/configs/mosquitto/data:/mosquitto/data:Z
+Volume=/media/configs/mosquitto/log:/mosquitto/log:Z
+
+[Install]
+WantedBy=default.target

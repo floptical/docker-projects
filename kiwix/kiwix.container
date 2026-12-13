@@ -1,0 +1,31 @@
+[Unit]
+Description=Kiwix Offline Server
+After=network-online.target
+Wants=network-online.target
+RequiresMountsFor=/media/kiwix-data
+
+[Container]
+ContainerName=kiwix
+
+# https://docs.podman.io/en/latest/markdown/podman-auto-update.1.html
+AutoUpdate=registry
+
+Image=ghcr.io/kiwix/kiwix-serve:latest
+Volume=/media/kiwix-data:/data:ro
+PublishPort=8085:8080
+
+# Serve all ZIM files in /data (start.sh expands the glob)
+Exec=--skipInvalid /data/*.zim
+
+HealthCmd=wget -q --spider http://localhost:8080/
+HealthInterval=60s
+HealthRetries=5
+HealthStartPeriod=120s
+HealthTimeout=10s
+
+[Service]
+Restart=always
+TimeoutStartSec=180
+
+[Install]
+WantedBy=default.target

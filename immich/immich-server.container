@@ -1,0 +1,39 @@
+# https://github.com/linux-universe/immich-podman-quadlets/tree/main
+[Unit]
+Description=Immich Server
+Requires=immich-redis.service immich-db.service immich-ml.service
+After=immich-redis.service immich-db.service immich-ml.service network-online.target
+
+[Container]
+# https://docs.podman.io/en/latest/markdown/podman-auto-update.1.html
+AutoUpdate=registry
+
+Network=immich.network
+
+Image=ghcr.io/immich-app/immich-server:v2
+
+ContainerName=immich_server
+PublishPort=2283:2283
+
+UserNS=keep-id
+User=1000:1000
+GroupAdd=keep-groups
+
+Volume=/etc/localtime:/etc/localtime:ro
+Volume=/media/immich:/data
+Volume=/media/photos:/media/photos:ro
+
+EnvironmentFile=%h/docker-projects/immich/.env
+Environment=TZ=America/New_York
+Environment=DB_USERNAME=postgres
+Environment=DB_DATABASE_NAME=immich
+Environment=DB_HOSTNAME=immich_db
+Environment=REDIS_HOSTNAME=immich_redis
+AddDevice=/dev/dri
+
+[Service]
+Restart=always
+TimeoutStartSec=900
+
+[Install]
+WantedBy=default.target

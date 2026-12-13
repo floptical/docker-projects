@@ -1,0 +1,16 @@
+.env
+.env.*
+!.env.example
+**/grafana_storage/
+**/prometheus_data/
+**/config/
+**/data/
+*.tar.gz
+**/models/
+*.gguf
+notified_requests.pkl
+__pycache__/
+llama/scripts/seen-*.json
+llama/scripts/rcos.txt
+seen-dev-urls.json
+seen-urls.json

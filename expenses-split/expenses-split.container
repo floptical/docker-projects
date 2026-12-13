@@ -1,0 +1,26 @@
+[Unit]
+Description=Expenses Split Web Application
+After=network-online.target
+
+[Container]
+Image=localhost/expenses-split:latest
+ContainerName=expenses-split
+AutoUpdate=local
+
+UserNS=keep-id
+
+Environment=TZ=America/New_York
+Environment=PORT=8080
+Environment=DB_PATH=/data/expenses.db
+
+# Persistent folder mount for SQLite database and session key
+Volume=/media/configs/expenses-split:/data:Z
+
+# Map port 8088 on the host to 8080 in the container
+PublishPort=8088:8080
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=default.target

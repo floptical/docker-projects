@@ -1,0 +1,65 @@
+modules:
+  # Fast ICMP ping (timeout < 2s scrape_interval so dead hosts return probe_success=0 instead of scrape timeout)
+  icmp:
+    prober: icmp
+    timeout: 1500ms
+    icmp:
+      preferred_ip_protocol: ip4
+      ip_protocol_fallback: false
+
+  # Optional IPv6 ICMP probe (e.g. dual-stack WAN / Tor host checks)
+  icmp_ip6:
+    prober: icmp
+    timeout: 1500ms
+    icmp:
+      preferred_ip_protocol: ip6
+      ip_protocol_fallback: false
+
+  # TCP connect (timeout < 5s scrape_interval to avoid Prometheus scrape cancellations)
+  tcp_connect:
+    prober: tcp
+    timeout: 3s
+    tcp:
+      preferred_ip_protocol: ip4
+      ip_protocol_fallback: false
+
+  # Strict HTTPS/HTTP check (verifies TLS certificates so expired/invalid certs are caught)
+  http_2xx:
+    prober: http
+    timeout: 5s
+    http:
+      preferred_ip_protocol: ip4
+      ip_protocol_fallback: false
+      valid_http_versions: ["HTTP/1.1", "HTTP/2.0"]
+      valid_status_codes: [200, 401]
+      method: GET
+      follow_redirects: true
+      tls_config:
+        insecure_skip_verify: false
+
+  # Insecure HTTPS check for LAN devices with self-signed certs (e.g. https://192.168.0.111)
+  http_2xx_insecure:
+    prober: http
+    timeout: 5s
+    http:
+      preferred_ip_protocol: ip4
+      ip_protocol_fallback: false
+      valid_http_versions: ["HTTP/1.1", "HTTP/2.0"]
+      valid_status_codes: [200, 401]
+      method: GET
+      follow_redirects: true
+      tls_config:
+        insecure_skip_verify: true
+
+  # Real DNS resolution check (better than tcp_connect on port 53 for 1.1.1.1 / Pi-hole)
+  dns_udp:
+    prober: dns
+    timeout: 3s
+    dns:
+      preferred_ip_protocol: ip4
+      ip_protocol_fallback: false
+      transport_protocol: udp
+      query_name: "example.com"
+      query_type: "A"
+      valid_rcodes:
+        - NOERROR

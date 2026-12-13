@@ -1,0 +1,89 @@
+global:
+
+scrape_configs:
+  - job_name: 'blackbox'
+    scrape_interval: 2s
+    metrics_path: /probe
+    params:
+      module: [icmp]
+    static_configs:
+      - targets:
+        - 1.1.1.1        # Cloudflare (Internet check)
+        - 8.8.8.8        # Google (Internet check)
+        - 192.168.0.1    # er605 router
+        - 192.168.0.2    # wifi-ap
+        - 192.168.0.125 # bob laptop
+        - 192.168.0.133  # work laptop wireless
+        - 192.168.0.111 # optiplex
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: blackbox_exporter:9115
+  - job_name: 'blackbox_tcp'
+    scrape_interval: 5s
+    metrics_path: /probe
+    params:
+      module: [tcp_connect] # Matches the module name in blackbox.yml
+    static_configs:
+      - targets:
+        - yahoo.com:443    # Tests Web connectivity + DNS
+        - 1.1.1.1:53        # Tests DNS reachability directly (Cloudflare)
+        - 192.168.0.2:80    # Wifi AP login page
+        - 192.168.0.111:443 # nginx optiplex
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: blackbox_exporter:9115
+  - job_name: 'blackbox_http'
+    scrape_interval: 10s
+    metrics_path: /probe
+    params:
+      module: [http_2xx]
+    static_configs:
+      - targets:
+        - https://192.168.0.111
+        - https://plex.roland.computer/web/index.html
+        - https://yahoo.com
+        - https://google.com 
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: blackbox_exporter:9115
+
+  - job_name: 'snmp'
+    static_configs:
+      - targets:
+        - 192.168.0.1
+        - 192.168.0.2
+    metrics_path: /snmp
+    params:
+      module: [if_mib] # The default module for interfaces
+#      auth: [er605]
+      # If using a custom community string other than 'public', 
+      # you typically handle this in snmp.yml, not here.
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: snmp_exporter:9116  # IP:Port of the SNMP Exporter
+
+  - job_name: 'docker-state'
+    static_configs:
+      - targets: ['docker-exporter:9000']
+
+  - job_name: 'tor-bridge'
+    scrape_interval: 15s
+    static_configs:
+      - targets: ['192.168.0.3:9035'] #in host mode (for the tor bridge), the host machine ip will be this, localhost doesn't work against the tor metrics endpoint for some reason?
+        #- targets: ['172.17.0.1:9035'] #in host mode (for the tor bridge), the host machine ip will be this, localhost doesn't work against the tor metrics endpoint for some reason?

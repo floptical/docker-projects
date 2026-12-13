@@ -1,0 +1,18 @@
+[Unit]
+Description=Karakeep Meilisearch
+
+[Container]
+
+# https://major.io/p/podman-quadlet-automatic-updates/
+Label=io.containers.autoupdate=registry
+
+ContainerName=karakeep-meilisearch
+Image=docker.io/getmeili/meilisearch:v1.37.0
+Volume=/media/karakeep-meilisearch-data:/meili_data
+EnvironmentFile=/media/karakeep-data/.env
+Environment=MEILI_NO_ANALYTICS=true
+
+Network=karakeep.network
+
+[Service]
+Restart=always

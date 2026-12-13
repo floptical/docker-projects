@@ -1,0 +1,177 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard - Expenses Split{% endblock %}
+
+{% block content %}
+<div class="stats-grid">
+  <div class="card" style="margin-bottom:0;">
+    <div class="stat-label">Total Active Expenses</div>
+    <div class="stat-value">${{ "%.2f"|format(total_spent) }}</div>
+  </div>
+  <div class="card" style="margin-bottom:0;">
+    <div class="stat-label">Active Users</div>
+    <div class="stat-value">{{ active_users|length }}</div>
+  </div>
+  <div class="card" style="margin-bottom:0;">
+    <div class="stat-label">Equal Share Per Active User</div>
+    <div class="stat-value">${{ "%.2f"|format(equal_share) }}</div>
+  </div>
+</div>
+
+<div class="grid">
+  <div class="card" style="margin-bottom:0;">
+    <h2>Add Expense</h2>
+    <form action="{{ url_for('add_expense') }}" method="post">
+      <div class="form-group">
+        <label for="description">Expense Description</label>
+        <input type="text" id="description" name="description" placeholder="e.g. Groceries, Utilities, Dinner" required>
+      </div>
+      <div class="form-group">
+        <label for="amount">Amount ($)</label>
+        <input type="number" id="amount" name="amount" step="0.01" min="0.01" placeholder="0.00" required>
+      </div>
+      <div class="form-group">
+        <label for="user_id">Paid By</label>
+        <select id="user_id" name="user_id">
+          {% for u in users %}
+            <option value="{{ u['id'] }}" {% if u['id'] == g.user['id'] %}selected{% endif %}>
+              {{ u['username'] }}{% if not u['is_active'] %} (inactive){% endif %}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+      <button type="submit" style="width:100%;">Add Expense</button>
+    </form>
+  </div>
+
+  <div class="card" style="margin-bottom:0;">
+    <h2>Settlements (Who Owes Whom)</h2>
+    {% if settlements %}
+      <ul class="settlement-list">
+        {% for s in settlements %}
+          <li class="settlement-item">
+            <span><strong>{{ s.from }}</strong> owes <strong>{{ s.to }}</strong></span>
+            <span class="badge badge-neg" style="font-size:0.9rem;">${{ "%.2f"|format(s.amount) }}</span>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p style="color:var(--muted); margin:0;">All active users are currently settled up!</p>
+    {% endif %}
+
+    <h2 style="margin-top:1.5rem;">Manage Users</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>User</th>
+          <th>Status</th>
+          <th style="text-align:right;">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for u in users %}
+          <tr>
+            <td><strong>{{ u['username'] }}</strong></td>
+            <td>
+              {% if u['is_active'] %}
+                <span class="badge badge-pos">Active</span>
+              {% else %}
+                <span class="badge badge-neutral">Inactive</span>
+              {% endif %}
+            </td>
+            <td style="text-align:right;">
+              <form action="{{ url_for('toggle_user', user_id=u['id']) }}" method="post" style="display:inline;">
+                <button type="submit" class="btn btn-secondary btn-sm">
+                  {% if u['is_active'] %}Deactivate{% else %}Activate{% endif %}
+                </button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Running Tally Between Active Users</h2>
+  {% if user_tallies %}
+    <table>
+      <thead>
+        <tr>
+          <th>User</th>
+          <th>Total Paid</th>
+          <th>Equal Share</th>
+          <th>Net Balance (Paid − Share)</th>
+          <th>Difference vs. Top Spender</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for t in user_tallies %}
+          <tr>
+            <td><strong>{{ t.username }}</strong></td>
+            <td>${{ "%.2f"|format(t.paid) }}</td>
+            <td>${{ "%.2f"|format(equal_share) }}</td>
+            <td>
+              {% if t.net > 0.005 %}
+                <span class="badge badge-pos">+${{ "%.2f"|format(t.net) }} (owed)</span>
+              {% elif t.net < -0.005 %}
+                <span class="badge badge-neg">-${{ "%.2f"|format(-t.net) }} (owes)</span>
+              {% else %}
+                <span class="badge badge-neutral">$0.00 (even)</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if t.diff_from_top > 0.005 %}
+                -${{ "%.2f"|format(t.diff_from_top) }} behind top spender
+              {% else %}
+                <span style="color:var(--pos); font-weight:600;">Top spender</span>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p style="color:var(--muted); margin:0;">No active users selected.</p>
+  {% endif %}
+</div>
+
+<div class="card">
+  <h2>Expense History</h2>
+  {% if expenses %}
+    <table>
+      <thead>
+        <tr>
+          <th>Date (UTC)</th>
+          <th>Description</th>
+          <th>Paid By</th>
+          <th>Amount</th>
+          <th style="text-align:right;">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for e in expenses %}
+          <tr>
+            <td style="color:var(--muted); font-size:0.85rem;">{{ e['created_at'] }}</td>
+            <td>{{ e['description'] }}</td>
+            <td>
+              <strong>{{ e['username'] }}</strong>
+              {% if not e['is_active'] %}
+                <span class="badge badge-neutral">Inactive</span>
+              {% endif %}
+            </td>
+            <td>${{ "%.2f"|format(e['amount_cents'] / 100.0) }}</td>
+            <td style="text-align:right;">
+              <form action="{{ url_for('delete_expense', expense_id=e['id']) }}" method="post" style="display:inline;">
+                <button type="submit" class="btn btn-danger">Delete</button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p style="color:var(--muted); margin:0;">No expenses recorded yet. Add one above!</p>
+  {% endif %}
+</div>
+{% endblock %}

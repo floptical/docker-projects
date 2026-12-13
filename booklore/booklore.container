@@ -1,0 +1,30 @@
+[Unit]
+# Systemd dependencies replace Compose's depends_on
+Requires=mariadb-booklore.service
+After=mariadb-booklore.service network-online.target
+
+[Container]
+Image=docker.io/grimmory/grimmory:latest
+ContainerName=booklore
+
+# https://docs.podman.io/en/latest/markdown/podman-auto-update.1.html
+AutoUpdate=registry
+
+Network=booklore.network
+EnvironmentFile=/home/floptical/docker-projects/booklore/.env
+Volume=/media/configs/booklore/data:/app/data:Z
+Volume=/media/configs/booklore/books:/books:Z
+Volume=/media/books:/bookdrop:Z
+PublishPort=6060:6060
+HealthCmd=wget -q -O - http://localhost:6060/api/v1/healthcheck
+HealthInterval=60s
+HealthRetries=5
+HealthStartPeriod=60s
+HealthTimeout=10s
+
+[Service]
+Restart=always
+
+
+[Install]
+WantedBy=default.target

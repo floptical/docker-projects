@@ -1,0 +1,37 @@
+[Unit]
+Description=CryptPad Collaboration Suite
+After=network-online.target
+Wants=network-online.target
+
+[Container]
+Image=docker.io/cryptpad/cryptpad:latest
+ContainerName=cryptpad
+
+# https://docs.podman.io/en/latest/markdown/podman-auto-update.1.html
+AutoUpdate=registry
+
+EnvironmentFile=/home/floptical/docker-projects/cryptpad/.env
+
+# Persistent storage for pads, blocks, encrypted blobs, and instance settings
+Volume=/media/configs/cryptpad/blob:/cryptpad/blob:Z
+Volume=/media/configs/cryptpad/block:/cryptpad/block:Z
+Volume=/media/configs/cryptpad/data:/cryptpad/data:Z
+Volume=/media/configs/cryptpad/datastore:/cryptpad/datastore:Z
+Volume=/media/configs/cryptpad/customize:/cryptpad/customize:Z
+
+# Publish internal Node HTTP port (3000) to local host port (e.g., 3000)
+PublishPort=8102:3000
+
+# Built-in curl healthcheck against CryptPad internal server
+HealthCmd=curl -sf http://localhost:3000/ || exit 1
+HealthInterval=60s
+HealthRetries=5
+HealthStartPeriod=60s
+HealthTimeout=10s
+
+[Service]
+Restart=always
+TimeoutStartSec=180
+
+[Install]
+WantedBy=default.target

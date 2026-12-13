@@ -1,0 +1,35 @@
+[Unit]
+Description=Transmission BitTorrent Client
+After=network-online.target
+
+[Container]
+Image=docker.io/linuxserver/transmission:latest
+ContainerName=transmission
+
+# Same network as prowlarr, radarr, and overseerr
+Network=media.network
+
+# https://docs.podman.io/en/latest/markdown/podman-auto-update.1.html
+AutoUpdate=registry
+
+EnvironmentFile=%h/docker-projects/transmission/.env
+
+# Set PUID and PGID to 0.
+# s6-overlay will run as container root, which Podman safely maps to your host user.
+Environment=PUID=0
+Environment=PGID=0
+
+PublishPort=9091:9091
+PublishPort=51414:51414
+PublishPort=51414:51414/udp
+
+Volume=/media/transmission/data:/config
+Volume=/media/transmission/watch:/watch
+Volume=/media:/downloads
+Volume=/media/qbitt-downloads:/qbitt-downloads
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,38 @@
+[Unit]
+Description=Podman/Docker Socket Proxy for Prometheus Exporter
+After=network-online.target
+
+[Container]
+ContainerName=docker-socket-proxy
+HostName=docker-socket-proxy
+Image=ghcr.io/calum4/docker-socket-proxy:latest
+AutoUpdate=registry
+
+Network=monitoring.network
+PublishPort=127.0.0.1:2375:2375/tcp
+Tmpfs=/run
+
+Environment=PING=1
+Environment=VERSION=1
+Environment=RUST_LOG=warn,docker_prometheus_exporter=warn
+Environment=LISTEN_ADDR=0.0.0.0
+Environment=CONTAINER_LIST=1
+Environment=CONTAINER_INSPECT=1
+
+# Requires: systemctl --user enable --now podman.socket
+# (If monitoring a rootless Docker daemon instead, change to %t/docker.sock:/var/run/docker.sock:ro)
+Volume=%t/podman/podman.sock:/var/run/docker.sock:ro
+
+NoNewPrivileges=true
+DropCapability=ALL
+ReadOnly=true
+SecurityLabelDisable=true
+
+LogDriver=k8s-file
+PodmanArgs=--log-opt=max-size=10mb
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=default.target

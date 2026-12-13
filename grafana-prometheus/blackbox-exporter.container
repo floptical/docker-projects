@@ -1,0 +1,24 @@
+[Unit]
+Description=Prometheus Blackbox Exporter
+After=network-online.target
+
+[Container]
+ContainerName=blackbox_exporter
+HostName=blackbox_exporter
+Image=docker.io/prom/blackbox-exporter:latest
+AutoUpdate=registry
+
+Network=monitoring.network
+PublishPort=9115:9115
+
+Volume=%h/docker-projects/grafana-prometheus/blackbox.yml:/etc/blackbox_exporter/config.yml:ro,Z
+AddCapability=NET_RAW
+
+LogDriver=k8s-file
+PodmanArgs=--log-opt=max-size=10mb
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=default.target

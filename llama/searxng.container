@@ -1,0 +1,23 @@
+[Unit]
+Description=SearXNG Metasearch Engine
+After=network-online.target
+
+[Container]
+ContainerName=searxng
+Image=docker.io/searxng/searxng:latest
+AutoUpdate=registry
+
+Network=ai.network
+PublishPort=8087:8080
+
+Volume=%h/docker-projects/llama/searxng:/etc/searxng:Z
+Volume=%h/docker-projects/llama/searxng/data:/var/cache/searxng:Z
+
+EnvironmentFile=%h/docker-projects/llama/.env
+Environment=SEARXNG_BASE_URL=http://searxng:8080/
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=default.target

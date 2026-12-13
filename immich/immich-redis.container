@@ -1,0 +1,22 @@
+[Unit]
+Description=Immich Redis
+After=network-online.target
+
+[Container]
+HostName=immich_redis
+ContainerName=immich_redis
+EnvironmentFile=%h/docker-projects/immich/.env
+
+# https://docs.podman.io/en/latest/markdown/podman-auto-update.1.html
+AutoUpdate=registry
+
+Network=immich.network
+Image=docker.io/valkey/valkey:9
+HealthCmd=redis-cli ping || exit 1
+
+[Service]
+Restart=always
+TimeoutStartSec=900
+
+[Install]
+WantedBy=default.target

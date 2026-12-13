@@ -1,0 +1,20 @@
+[Container]
+Image=lscr.io/linuxserver/radarr:latest
+ContainerName=radarr
+Network=media.network
+Environment=PUID=1000
+Environment=PGID=1000
+Environment=TZ=America/New_York
+Volume=/media/configs/radarr:/config:Z
+
+# https://docs.podman.io/en/latest/markdown/podman-auto-update.1.html
+AutoUpdate=registry
+
+Volume=/media/qbitt-downloads:/downloads
+PublishPort=7878:7878
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=default.target

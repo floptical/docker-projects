@@ -1,0 +1,22 @@
+[Unit]
+Description=Immich Machine Learning
+After=network-online.target
+
+[Container]
+ContainerName=immich-machine-learning
+HostName=immich-machine-learning
+EnvironmentFile=%h/docker-projects/immich/.env
+
+# https://docs.podman.io/en/latest/markdown/podman-auto-update.1.html
+AutoUpdate=registry
+
+Network=immich.network
+Image=ghcr.io/immich-app/immich-machine-learning:v2
+Volume=immich-model-cache:/cache
+
+[Service]
+Restart=always
+TimeoutStartSec=900
+
+[Install]
+WantedBy=default.target

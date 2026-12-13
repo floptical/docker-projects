@@ -1,0 +1,114 @@
+# Reference:
+# https://docs.frigate.video/configuration/reference/
+version: 0.17-0
+camera_groups:
+  Inside:
+    order: 1
+    icon: LuAirplay
+    cameras: amcrest_prohd
+
+mqtt:
+  enabled: false
+
+
+detectors:
+  ov:
+    type: openvino
+    device: GPU
+
+model:
+  width: 300
+  height: 300
+  input_tensor: nhwc
+  input_pixel_format: bgr
+  path: /openvino-model/ssdlite_mobilenet_v2.xml
+  labelmap_path: /openvino-model/coco_91cl_bkgr.txt
+
+# https://docs.frigate.video/configuration/hardware_acceleration/
+ffmpeg:
+  hwaccel_args: preset-intel-qsv-h264
+
+objects:
+  track:
+    - person
+    - car
+    - motorcycle
+    - bicycle
+    - dog
+    - cat
+    - bird
+
+cameras:
+# https://amcrest.com/5mp-poe-camera-turret-ip5m-t1179ew-ai-v3.html
+  amcrest_prohd:
+    enabled: true
+    ffmpeg:
+      output_args:
+        record: preset-record-generic-audio-aac
+      inputs:
+       # low res detect
+        - path:
+            rtsp://admin:password@192.168.0.101:554/cam/realmonitor?channel=1&subtype=1
+          roles:
+            - detect
+        # high-res record
+        - path:
+            rtsp://admin:password@192.168.0.101:554/cam/realmonitor?channel=1&subtype=0
+          roles:
+            - record
+    detect:
+      enabled: true
+      width: 640
+      height: 480
+      fps: 10
+    motion:
+      threshold: 28  # Lower means more sensitive to motion
+      contour_area: 36  # Minimum size of the object to trigger detection
+      mask:
+        - 0.706,0.313,0.748,0.346,0.763,0.433,0.802,0.433,0.882,0.493,0.956,0.435,0.747,0.258
+        - 0.834,0.186,0.957,0.07,1,0.037,1,0.285,0.949,0.258,0.869,0.277
+        - 0.599,0.041,0.956,0.043,0.956,0.065,0.599,0.067
+      #improve_contrast: 'true' # disabled because it's heavy
+    record:
+      enabled: true  # Enable recording
+      detections:
+        retain:
+          days: 365
+          mode: motion
+
+      continuous:
+        days: 0
+      motion:
+        days: 3
+    zones:
+      front-door:
+        coordinates:
+          0,0.351,0.162,0.43,0.21,0.6,0.24,0.703,0.304,0.697,0.359,0.792,0.396,0.895,0.432,1,0.331,1,0,1,0,0.608
+        loitering_time: 0
+        inertia: 2
+    objects:
+      filters:
+        motorcycle:
+          mask:
+            0.172,0.741,0.307,0.762,0.294,0.863,0.388,1,0.256,1,0.201,0.918,0.172,0.851
+        car:
+          mask:
+            - 0.284,0.044,0.331,0.043,0.36,0.038,0.405,0.048,0.406,0.081,0.287,0.062
+            - 0.008,0.151,0,0.448,0.244,0.461,0.242,0.177
+
+snapshots:
+  enabled: true
+  clean_copy: true
+  timestamp: true
+  bounding_box: true
+  # Optional: Restrict snapshots to objects that entered any of the listed zones (default: no required zones)
+  #required_zones:
+  #  - front-door
+  #  - front-door-2
+  #  - danger
+  # Optional: Camera override for retention settings (default: global values)
+  retain:
+    # Required: Default retention days (default: shown below)
+    default: 365
+  # Optional: quality of the encoded jpeg, 0-100 (default: shown below)
+  quality: 15

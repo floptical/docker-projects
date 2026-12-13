@@ -1,0 +1,31 @@
+[Unit]
+Description=Home Assistant
+After=network-online.target
+
+[Container]
+Image=ghcr.io/home-assistant/home-assistant:stable
+# Host networking is required for auto-discovery of local devices to work properly
+Network=host
+
+# https://docs.podman.io/en/latest/markdown/podman-auto-update.1.html
+AutoUpdate=registry
+
+# Adjusted for the local timezone
+Environment=TZ=America/New_York
+Volume=/media/configs/home-assistant:/config:Z
+
+# Uncomment and adjust if you have a Z-Wave or Zigbee USB stick
+#Device=/dev/ttyACM0:/dev/ttyACM0
+# udev rule setting 666 on this usb port makes this work.
+# /etc/udev/rules.d/99-usb-serial.rules
+# /etc/udev/rules.d/50-usb-power.rules
+AddDevice=/dev/serial/by-id/usb-SONOFF_SONOFF_Dongle_Plus_MG24_6c2669044875f011a0d4a72f1045c30f-if00-port0:/dev/ttyUSB1
+
+[Service]
+Restart=always
+# Give it enough time to pull the image on the first run
+TimeoutStartSec=900
+
+
+[Install]
+WantedBy=default.target

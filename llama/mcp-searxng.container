@@ -1,0 +1,25 @@
+[Unit]
+Description=SearXNG MCP Server (Streamable HTTP)
+Requires=searxng.service
+After=searxng.service
+
+[Container]
+ContainerName=mcp-searxng
+Image=docker.io/isokoliuk/mcp-searxng:latest
+AutoUpdate=registry
+
+Network=ai.network
+PublishPort=32123:3000
+
+Environment=SEARXNG_URL=http://searxng:8080
+Environment=MCP_HTTP_HOST=0.0.0.0
+Environment=MCP_HTTP_PORT=3000
+Environment=MCP_HTTP_ALLOW_PRIVATE_URLS=true
+Environment=MCP_HTTP_ALLOWED_HOSTS=mcp-searxng,mcp-searxng:3000,localhost,localhost:32123,127.0.0.1,127.0.0.1:32123,ai.roland.computer
+Environment=MCP_HTTP_ALLOWED_ORIGINS=https://ai.roland.computer,http://localhost:8086,http://127.0.0.1:8086,http://localhost:32123,http://127.0.0.1:32123
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=default.target

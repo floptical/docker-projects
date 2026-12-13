@@ -1,0 +1,38 @@
+[Unit]
+Description=Tor obfs4 Bridge
+After=network-online.target
+Wants=network-online.target
+
+[Container]
+Image=docker.io/thetorproject/obfs4-bridge:latest
+ContainerName=tor
+
+# https://docs.podman.io/en/latest/markdown/podman-auto-update.1.html
+AutoUpdate=registry
+
+# Host networking works rootless in Podman and gives direct IPv4 + IPv6 access
+# without NAT overhead (ports 8081, 8443, and 9035 are unprivileged).
+Network=host
+
+EnvironmentFile=%h/docker-projects/tor/.env
+
+# Persistent bridge keys and state (:U maps ownership to container UID 101 debian-tor)
+Volume=/media/configs/tor:/var/lib/tor:U
+
+# Healthcheck against the Tor Prometheus metrics endpoint using bash /dev/tcp
+# (curl/wget/nc are not installed in the obfs4-bridge image)
+HealthCmd=bash -c 'exec 3<>/dev/tcp/127.0.0.1/9035 && printf "GET /metrics HTTP/1.0\r\n\r\n" >&3 && head -n1 <&3 | grep -q "200 OK"'
+HealthInterval=5m
+HealthTimeout=10s
+HealthRetries=3
+HealthStartPeriod=2m
+HealthOnFailure=restart
+
+[Service]
+Restart=always
+TimeoutStartSec=180
+MemoryMax=1024M
+CPUQuota=50%
+
+[Install]
+WantedBy=default.target

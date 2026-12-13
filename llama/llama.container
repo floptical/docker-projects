@@ -1,0 +1,28 @@
+[Unit]
+Description=llama.cpp Server (Vulkan / Intel Arc A310)
+Requires=mcp-searxng.service
+After=mcp-searxng.service
+
+[Container]
+ContainerName=llama
+Image=ghcr.io/ggml-org/llama.cpp:server-vulkan
+AutoUpdate=registry
+
+Network=ai.network
+PublishPort=8086:8086
+
+# Intel Arc A310 GPU access
+AddDevice=/dev/dri:/dev/dri
+PodmanArgs=--group-add=keep-groups
+
+Volume=%h/docker-projects/llama/models:/models:ro
+Volume=%h/docker-projects/llama/ui-config.json:/config/ui-config.json:ro
+Volume=%h/docker-projects/llama/models-preset.ini:/config/models-preset.ini:ro
+
+Exec=--models-preset /config/models-preset.ini --models-max 1 --ui-config-file /config/ui-config.json --host 0.0.0.0 --port 8086
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=default.target

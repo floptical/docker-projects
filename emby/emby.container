@@ -1,0 +1,34 @@
+[Unit]
+Description=Jellyfin Media Server
+After=network-online.target
+
+[Container]
+Image=docker.io/linuxserver/jellyfin:latest
+ContainerName=jellyfin
+
+Environment=PUID=0
+Environment=PGID=0
+Environment=TZ=Etc/UTC
+
+PublishPort=8096:8096
+
+# https://docs.podman.io/en/latest/markdown/podman-auto-update.1.html
+AutoUpdate=registry
+
+# Volumes (expanded by systemd from [Service] EnvironmentFile)
+Volume=${MEDIA_VOL_1}
+Volume=${MEDIA_VOL_2}
+Volume=${MEDIA_VOL_3}
+Volume=${CONFIG_VOL}
+
+# Intel ARC GPU Hardware Acceleration
+AddDevice=/dev/dri:/dev/dri
+PodmanArgs=--group-add=993
+#PodmanArgs=--group-add=keep-groups
+
+[Service]
+EnvironmentFile=%h/docker-projects/emby/.env
+Restart=always
+
+[Install]
+WantedBy=default.target

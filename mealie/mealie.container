@@ -1,0 +1,24 @@
+[Unit]
+Description=Mealie Recipe Management Server
+After=network-online.target
+
+[Container]
+Image=ghcr.io/mealie-recipes/mealie:latest
+AutoUpdate=registry
+Environment=PUID=1000
+Environment=PGID=1000
+Environment=TZ=America/New_York
+# Base URL is required for Mealie to function properly
+Environment=BASE_URL=http://localhost:9925
+
+# Persistent folder mount for configuration and database
+Volume=/media/configs/mealie:/app/data
+
+# Map port 9925 on the host to 9000 in the container
+PublishPort=9925:9000
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=default.target

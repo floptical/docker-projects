@@ -1,0 +1,41 @@
+[Unit]
+Description=Plex Media Server (Rootless)
+After=network-online.target
+
+[Container]
+# Force the container to boot as root *inside* the namespace
+User=0:0
+
+# https://docs.podman.io/en/latest/markdown/podman-auto-update.1.html
+AutoUpdate=registry
+
+# Tell Plex to drop privileges to your host user's exact ID
+# Assuming 'floptical' is UID 1000. (Run `id -u` and `id -g` to verify)
+Environment=PLEX_UID=1000
+Environment=PLEX_GID=1000
+
+# Added docker.io/ prefix to fix the short-name warning
+Image=docker.io/plexinc/pms-docker:latest
+ContainerName=plex
+Network=host
+
+EnvironmentFile=%h/docker-projects/plex/.env
+Environment=TZ=America/New_York
+
+Volume=/media/music:/data/music
+Volume=/media/TV/:/data/TV
+Volume=/media/qbitt-downloads/tv-sonarr:/data/tv-sonarr
+Volume=/media/movies/:/data/movies
+Volume=/media/qbitt-downloads/movies-radarr:/data/movies-radarr
+Volume=/media/documentaries:/data/documentaries
+Volume=/media/database:/config
+
+AddDevice=/dev/dri:/dev/dri
+PodmanArgs=--group-add=993
+#PodmanArgs=--group-add=keep-groups
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=default.target

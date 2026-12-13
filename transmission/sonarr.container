@@ -1,0 +1,20 @@
+[Container]
+Image=lscr.io/linuxserver/sonarr:latest
+ContainerName=sonarr
+Network=media.network
+Environment=PUID=1000
+Environment=PGID=1000
+Environment=TZ=America/New_York
+Volume=/media/configs/sonarr:/config
+
+# https://docs.podman.io/en/latest/markdown/podman-auto-update.1.html
+AutoUpdate=registry
+
+Volume=/media/qbitt-downloads:/downloads
+PublishPort=8989:8989
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=default.target

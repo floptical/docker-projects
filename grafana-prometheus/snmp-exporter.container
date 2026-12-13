@@ -1,0 +1,23 @@
+[Unit]
+Description=Prometheus SNMP Exporter
+After=network-online.target
+
+[Container]
+ContainerName=snmp_exporter
+HostName=snmp_exporter
+Image=docker.io/prom/snmp-exporter:latest
+AutoUpdate=registry
+
+Network=monitoring.network
+PublishPort=9116:9116
+
+Volume=%h/docker-projects/grafana-prometheus/snmp.yml:/etc/snmp_exporter/snmp.yml:ro,Z
+
+LogDriver=k8s-file
+PodmanArgs=--log-opt=max-size=10mb
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=default.target

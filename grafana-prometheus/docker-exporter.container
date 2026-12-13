@@ -1,0 +1,30 @@
+[Unit]
+Description=Container Prometheus Exporter
+Requires=docker-socket-proxy.service
+After=docker-socket-proxy.service network-online.target
+
+[Container]
+ContainerName=docker-exporter
+HostName=docker-exporter
+Image=ghcr.io/calum4/docker-prometheus-exporter:latest
+AutoUpdate=registry
+
+Network=monitoring.network
+PublishPort=9000:9000
+
+Environment=DOCKER_HOST=tcp://docker-socket-proxy:2375
+Environment=DOCKER_API_VERSION=1.41
+Environment=RUST_LOG=warn,docker_prometheus_exporter=warn
+Environment=LISTEN_ADDR=0.0.0.0
+
+NoNewPrivileges=true
+ReadOnly=true
+
+LogDriver=k8s-file
+PodmanArgs=--log-opt=max-size=10mb
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,28 @@
+[Unit]
+Description=Prometheus Metrics Server
+After=network-online.target
+
+[Container]
+ContainerName=prometheus
+HostName=prometheus
+Image=docker.io/prom/prometheus:latest
+AutoUpdate=registry
+
+Network=monitoring.network
+PublishPort=9092:9090
+
+Volume=%h/docker-projects/grafana-prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro,Z
+Volume=prometheus_data:/prometheus
+
+Exec=--config.file=/etc/prometheus/prometheus.yml --storage.tsdb.path=/prometheus --storage.tsdb.retention.time=60d --storage.tsdb.retention.size=5GB
+
+AddHost=host.docker.internal:host-gateway
+
+LogDriver=k8s-file
+PodmanArgs=--log-opt=max-size=10mb
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=default.target

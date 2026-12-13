@@ -1,0 +1,35 @@
+[Unit]
+Description=FileBrowser Systemd Quadlet
+After=network-online.target
+
+[Container]
+Image=docker.io/filebrowser/filebrowser:latest
+ContainerName=filebrowser
+
+# https://docs.podman.io/en/latest/markdown/podman-auto-update.1.html
+AutoUpdate=registry
+
+UserNS=keep-id
+
+Environment=FB_PORT=8080
+PublishPort=8100:8080
+
+# Mount the host directory containing the files you want to serve.
+# Note: %h is a systemd variable that automatically resolves to your home directory.
+# The :Z flag handles SELinux context if you are on Fedora/RHEL/CentOS.
+Volume=/media/:/srv:Z
+
+# Mount a config directory so your user accounts and settings persist
+Volume=/media/configs/filebrowser:/config:Z
+
+# Tell Filebrowser to store its database and config in our mapped directory
+Environment=FB_DATABASE=/config/database.db
+Environment=FB_SETTINGS=/config/settings.json
+
+[Service]
+# Automatically restart the container if it crashes or the system reboots
+Restart=always
+
+[Install]
+# This target ensures it starts automatically on user login
+WantedBy=default.target

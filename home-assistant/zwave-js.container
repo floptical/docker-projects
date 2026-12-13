@@ -1,0 +1,22 @@
+[Unit]
+Description=Z-Wave JS UI
+After=network-online.target
+
+[Container]
+Image=ghcr.io/zwave-js/zwave-js-ui:latest
+Network=host
+Environment=TZ=America/New_York
+Volume=/media/configs/zwave-js-ui:/usr/src/app/store:Z
+
+# https://docs.podman.io/en/latest/markdown/podman-auto-update.1.html
+AutoUpdate=registry
+
+# Pass the Sonoff Z-Wave 800 Dongle
+AddDevice=/dev/serial/by-id/usb-SONOFF_SONOFF_ZWave_Dongle-PZG23_8a8b50839c8cf011b06a31b9d9065118-if00-port0:/dev/zwave
+
+[Service]
+Restart=always
+TimeoutStartSec=300
+
+[Install]
+WantedBy=default.target
