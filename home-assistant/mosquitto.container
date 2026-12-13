@@ -11,5 +11,9 @@ Volume=/media/configs/mosquitto/config:/mosquitto/config:Z
 Volume=/media/configs/mosquitto/data:/mosquitto/data:Z
 Volume=/media/configs/mosquitto/log:/mosquitto/log:Z
 
+ReadOnly=true
+Tmpfs=/tmp:rw,nosuid,nodev,size=32m
+NoNewPrivileges=true
+
 [Install]
 WantedBy=default.target

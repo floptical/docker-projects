@@ -14,6 +14,10 @@ PublishPort=9115:9115
 Volume=%h/docker-projects/grafana-prometheus/blackbox.yml:/etc/blackbox_exporter/config.yml:ro,Z
 AddCapability=NET_RAW
 
+ReadOnly=true
+Tmpfs=/tmp:rw,nosuid,nodev,size=32m
+NoNewPrivileges=true
+
 LogDriver=k8s-file
 PodmanArgs=--log-opt=max-size=10mb
 

@@ -1,6 +1,7 @@
 .env
 .env.*
 !.env.example
+!.env.*.example
 **/grafana_storage/
 **/prometheus_data/
 **/config/
@@ -12,5 +13,6 @@ notified_requests.pkl
 __pycache__/
 llama/scripts/seen-*.json
 llama/scripts/rcos.txt
+llama/scripts/*
 seen-dev-urls.json
 seen-urls.json

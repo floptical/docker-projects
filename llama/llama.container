@@ -21,6 +21,11 @@ Volume=%h/docker-projects/llama/models-preset.ini:/config/models-preset.ini:ro
 
 Exec=--models-preset /config/models-preset.ini --models-max 1 --ui-config-file /config/ui-config.json --host 0.0.0.0 --port 8086
 
+Environment=XDG_CACHE_HOME=/tmp
+ReadOnly=true
+Tmpfs=/tmp:rw,nosuid,nodev,size=256m
+NoNewPrivileges=true
+
 [Service]
 Restart=always
 

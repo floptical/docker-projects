@@ -20,11 +20,24 @@ PublishPort=8083:8083
 PublishPort=6881:6881
 PublishPort=6881:6881/udp
 
-Volume=/media/configs/qbittorrent:/config
-Volume=/media/qbitt-downloads:/downloads
+# Volumes (expanded by systemd from [Service] EnvironmentFile)
+Volume=${QBITT_CONFIG_VOL}
+Volume=${QBITT_DOWNLOADS_VOL}
+
+# Hardening (ReadOnly=true omitted because linuxserver s6-overlay writes /etc at boot)
+NoNewPrivileges=true
+DropCapability=ALL
+AddCapability=CHOWN DAC_OVERRIDE FOWNER SETUID SETGID
+PidsLimit=256
+
+LogDriver=k8s-file
+PodmanArgs=--log-opt=max-size=10mb
 
 [Service]
+EnvironmentFile=%h/docker-projects/transmission/.env.mounts
 Restart=always
+MemoryMax=4G
+CPUQuota=300%
 
 [Install]
 WantedBy=default.target

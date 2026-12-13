@@ -18,6 +18,10 @@ Exec=--config.file=/etc/prometheus/prometheus.yml --storage.tsdb.path=/prometheu
 
 AddHost=host.docker.internal:host-gateway
 
+ReadOnly=true
+Tmpfs=/tmp:rw,nosuid,nodev,size=64m
+NoNewPrivileges=true
+
 LogDriver=k8s-file
 PodmanArgs=--log-opt=max-size=10mb
 

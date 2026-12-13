@@ -26,6 +26,10 @@ Volume=/media/configs/filebrowser:/config:Z
 Environment=FB_DATABASE=/config/database.db
 Environment=FB_SETTINGS=/config/settings.json
 
+ReadOnly=true
+Tmpfs=/tmp:rw,nosuid,nodev,size=128m
+NoNewPrivileges=true
+
 [Service]
 # Automatically restart the container if it crashes or the system reboots
 Restart=always

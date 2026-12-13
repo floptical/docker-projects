@@ -26,6 +26,11 @@ Environment=GF_USERS_ALLOW_SIGN_UP=false
 Environment=GF_SECURITY_HIDE_VERSION=true
 Environment=GF_SECURITY_ALLOW_EMBEDDING=true
 
+ReadOnly=true
+Tmpfs=/tmp:rw,nosuid,nodev,size=128m
+Tmpfs=/var/log/grafana:rw,nosuid,nodev,size=32m
+NoNewPrivileges=true
+
 LogDriver=k8s-file
 PodmanArgs=--log-opt=max-size=10mb
 

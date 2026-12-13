@@ -13,6 +13,10 @@ PublishPort=9116:9116
 
 Volume=%h/docker-projects/grafana-prometheus/snmp.yml:/etc/snmp_exporter/snmp.yml:ro,Z
 
+ReadOnly=true
+Tmpfs=/tmp:rw,nosuid,nodev,size=32m
+NoNewPrivileges=true
+
 LogDriver=k8s-file
 PodmanArgs=--log-opt=max-size=10mb
 

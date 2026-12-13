@@ -23,13 +23,30 @@ PublishPort=9091:9091
 PublishPort=51414:51414
 PublishPort=51414:51414/udp
 
-Volume=/media/transmission/data:/config
-Volume=/media/transmission/watch:/watch
-Volume=/media:/downloads
-Volume=/media/qbitt-downloads:/qbitt-downloads
+# Volumes (expanded by systemd from [Service] EnvironmentFile)
+Volume=${TRANSMISSION_CONFIG_VOL}
+Volume=${TRANSMISSION_WATCH_VOL}
+Volume=${TRANSMISSION_DOWNLOADS_VOL}
+Volume=${TRANSMISSION_MOVIES_VOL}
+Volume=${TRANSMISSION_TV_VOL}
+Volume=${TRANSMISSION_EXTRA_VOL}
+Volume=${TRANSMISSION_EXTRA2_VOL}
+Volume=${TRANSMISSION_QBITT_VOL}
+
+# Hardening (ReadOnly=true omitted because linuxserver s6-overlay writes /etc at boot)
+NoNewPrivileges=true
+DropCapability=ALL
+AddCapability=CHOWN DAC_OVERRIDE FOWNER SETUID SETGID
+PidsLimit=256
+
+LogDriver=k8s-file
+PodmanArgs=--log-opt=max-size=10mb
 
 [Service]
+EnvironmentFile=%h/docker-projects/transmission/.env.mounts
 Restart=always
+MemoryMax=2G
+CPUQuota=200%
 
 [Install]
 WantedBy=default.target

@@ -17,25 +17,42 @@ Environment=PLEX_GID=1000
 # Added docker.io/ prefix to fix the short-name warning
 Image=docker.io/plexinc/pms-docker:latest
 ContainerName=plex
-Network=host
+
+# Bridge networking instead of Network=host (keeps host loopback services isolated)
+PublishPort=32400:32400/tcp
+Environment=ADVERTISE_IP=http://192.168.0.3:32400/,https://plex.roland.computer/
 
 EnvironmentFile=%h/docker-projects/plex/.env
 Environment=TZ=America/New_York
 
-Volume=/media/music:/data/music
-Volume=/media/TV/:/data/TV
-Volume=/media/qbitt-downloads/tv-sonarr:/data/tv-sonarr
-Volume=/media/movies/:/data/movies
-Volume=/media/qbitt-downloads/movies-radarr:/data/movies-radarr
-Volume=/media/documentaries:/data/documentaries
-Volume=/media/database:/config
+# Volumes (expanded by systemd from [Service] EnvironmentFile)
+Volume=${MEDIA_VOL_1}
+Volume=${MEDIA_VOL_2}
+Volume=${MEDIA_VOL_3}
+Volume=${MEDIA_VOL_4}
+Volume=${MEDIA_VOL_5}
+Volume=${MEDIA_VOL_6}
+Volume=${CONFIG_VOL}
+Tmpfs=/transcode:rw,nosuid,nodev,size=4G
 
 AddDevice=/dev/dri:/dev/dri
 PodmanArgs=--group-add=993
 #PodmanArgs=--group-add=keep-groups
 
+# Hardening (ReadOnly=true omitted because pms-docker's s6 init writes /etc at boot)
+NoNewPrivileges=true
+DropCapability=ALL
+AddCapability=CHOWN DAC_OVERRIDE FOWNER SETUID SETGID
+PidsLimit=512
+
+LogDriver=k8s-file
+PodmanArgs=--log-opt=max-size=10mb
+
 [Service]
+EnvironmentFile=%h/docker-projects/plex/.env
 Restart=always
+MemoryMax=8G
+CPUQuota=600%
 
 [Install]
 WantedBy=default.target

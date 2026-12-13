@@ -18,6 +18,10 @@ Environment=MCP_HTTP_ALLOW_PRIVATE_URLS=true
 Environment=MCP_HTTP_ALLOWED_HOSTS=mcp-searxng,mcp-searxng:3000,localhost,localhost:32123,127.0.0.1,127.0.0.1:32123,ai.roland.computer
 Environment=MCP_HTTP_ALLOWED_ORIGINS=https://ai.roland.computer,http://localhost:8086,http://127.0.0.1:8086,http://localhost:32123,http://127.0.0.1:32123
 
+ReadOnly=true
+Tmpfs=/tmp:rw,nosuid,nodev,size=64m
+NoNewPrivileges=true
+
 [Service]
 Restart=always
 

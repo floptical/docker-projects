@@ -19,6 +19,10 @@ Volume=/media/configs/expenses-split:/data:Z
 # Map port 8088 on the host to 8080 in the container
 PublishPort=8088:8080
 
+ReadOnly=true
+Tmpfs=/tmp:rw,nosuid,nodev,size=64m
+NoNewPrivileges=true
+
 [Service]
 Restart=always
 
